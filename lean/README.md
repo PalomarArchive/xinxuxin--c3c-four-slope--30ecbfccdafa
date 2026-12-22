@@ -1,0 +1,32 @@
+# Lean 4 formalization
+
+A standalone Lake project. The toolchain is pinned in `lean-toolchain`
+(Lean 4.37.0) and Mathlib is pinned in `lakefile.toml`
+(commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`).
+
+```sh
+cd lean
+lake exe cache get
+lake build
+```
+
+Every declaration listed below depends only on the standard axioms
+`propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`,
+`admit`, `native_decide` or additional axiom anywhere in the project.
+
+| Paper | Lean |
+|---|---|
+| Theorem 1.1 (lower bound, set and entropy versions) | `C3c.Lower.theorem_1_1` |
+| Theorem 1.3(a) (292/171 under (A1), (A2)) | `Cond292.theoremA`, `Cond292.theoremB`, `Cond292.coverage` |
+| Theorem 1.3(b) (three profile classes) | `C3c.Classes.binary_bound`, `C3c.Classes.product_bound`, `C3c.Classes.excess_bound` |
+| Proposition 8.1 (the construction lies in the three classes) | `C3c.Classes.proposition_8_1`, `C3c.Classes.proposition_8_1_lower` |
+
+Remark 1.2 (the support-dependent upper bound) is not yet formalized;
+it will be added to this project when complete.
+
+To print the axioms of a declaration:
+
+```lean
+import C3c
+#print axioms C3c.Lower.theorem_1_1
+```

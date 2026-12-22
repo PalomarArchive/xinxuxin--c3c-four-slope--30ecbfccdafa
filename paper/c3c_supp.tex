@@ -1,0 +1,896 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\usepackage{bookmark}
+\raggedbottom
+
+\externaldocument[M-]{c3c}
+
+\makeatletter
+\newif\ifcitebx
+\newif\iflean@general
+\newif\iflean@condtwo
+\newif\iflean@member
+\newcommand{\leangeneraltrue}{\lean@generaltrue}
+\newcommand{\leangeneralfalse}{\lean@generalfalse}
+\newcommand{\leancondtwotrue}{\lean@condtwotrue}
+\newcommand{\leancondtwofalse}{\lean@condtwofalse}
+\newcommand{\leanmembertrue}{\lean@membertrue}
+\newcommand{\leanmemberfalse}{\lean@memberfalse}
+\newcommand{\IfGeneral}[2]{\iflean@general#1\else#2\fi}
+\newcommand{\IfCondTwo}[2]{\iflean@condtwo#1\else#2\fi}
+\newcommand{\IfMember}[2]{\iflean@member#1\else#2\fi}
+\makeatother
+\leangeneralfalse
+\leancondtwotrue
+\leanmembertrue
+\citebxfalse
+\newcommand{\PB}{\IfCondTwo{(b)}{}}
+\newcommand{\Member}{\IfMember{Proposition}{Remark}}
+\newcommand{\leanstate}{\IfGeneral{t}{f}\IfCondTwo{t}{f}\IfMember{t}{f}\ifcitebx t\else f\fi}
+\makeatletter
+\AtBeginDocument{\@ifundefined{r@M-leanstate:\leanstate}{\PackageError{c3c_supp}%
+ {Release switches differ from those recorded in c3c.aux}%
+ {Set all four release switches identically in
+ c3c.tex and c3c_supp.tex, and compile c3c.tex before the supplement.}}{}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\renewcommand{\thesection}{S\arabic{section}}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Cth}{C_{3c}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\bs}{\mathbf{s}}
+\newcommand{\bt}{\mathbf{t}}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Real}{Re}
+\DeclareMathOperator{\Imag}{Im}
+\DeclareMathOperator{\artanh}{artanh}
+\DeclareMathOperator{\tr}{tr}
+
+\title[Supplement: upper bounds for classes of constructions]{Supplement to
+``Bounds for the four-slope sum--difference constant'': upper bounds for
+classes of constructions}
+\author{Xin Xu}
+\address{Carnegie Mellon University, Pittsburgh, PA, USA; and Eragon}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\IfCondTwo{This supplement proves Theorem~\ref{M-thm:classes} of the paper,
+and the class conditions of \Member~\ref{M-prop:member}; it also contains
+the argument behind Remark~\ref{M-rem:coverage}.}{This supplement proves
+Theorem~\ref{M-thm:classes} of the paper and the class conditions of
+\Member~\ref{M-prop:member}. The detailed argument for the conditional
+bound sketched in Remark~\ref{M-rem:cond292} of the paper is not included in
+this version; its formal verification is in progress.} References such as
+Lemma~\ref{M-lem:KT} or \IfCondTwo{\eqref{M-eq:thmA}}{\eqref{M-eq:KTintro}}
+are to the paper, whose notation we
+use: logarithms are to base $2$, $H$ is entropy in bits and $H_e=(\ln2)H$ is
+entropy in nats; for random variables with a density, $h$ and $h_e$ denote
+differential entropy in bits and in nats. Profiles $\pi(R,Q)$, the Gaussian
+profile $P_G(u,v)$, lifted profiles $P'=\pi(R,Q)+m\,P_G(u,v)$, $M(\pi)$ and
+$\Phi(\pi)$ are as defined before Theorem~\ref{M-thm:classes}. The numerical inequalities used below are
+collected in Section~\ref{sec:numerics}; they are certified by the program
+\texttt{certificates/certify.py} that accompanies the paper (\IfCondTwo{parts~C and~D}{part~D} of its
+output).
+
+\section{Profiles and linear functionals}\label{sec:functionals}
+
+For $r\ge0$ and $a,b,c,d\ge0$ we write, for $\pi\in\R^6$,
+\begin{equation}\label{eq:L}
+ \cL(\pi)=\cL_{r;a,b,c,d}(\pi)=\pi_D+r\pi_J-a\pi_s-b\pi_t-c\pi_+-d\pi_- .
+\end{equation}
+The functional is linear, so $\cL(\pi+\pi')=\cL(\pi)+\cL(\pi')$. If
+$a+b+c+d=1+2r$, then $\cL$ is unchanged when a constant is added to the five
+single entries and twice that constant to the joint entry.
+
+\begin{lemma}\label{lem:denominator}
+Let $\pi=\pi(R,Q)+m\,P_G(u,v)$ be a lifted profile. Then
+$\pi_J\le\pi_s+\pi_t\le2M(\pi)$. If $\pi_D>M(\pi)$, then
+$M(\pi)+\pi_D-\pi_J>0$, so $\Phi(\pi)$ is defined.
+\end{lemma}
+
+\begin{proof}
+$H(R,Q)\le H(R)+H(Q)$, and $1-u^2-v^2\le(1-u)(1+u)$ gives
+$P_G(u,v)_J\le P_G(u,v)_s+P_G(u,v)_t$. Adding $m$ times this inequality to subadditivity gives the claimed bound. If $\pi_D>M(\pi)$, then $M(\pi)+\pi_D-\pi_J>2M(\pi)-\pi_J\ge0$.
+\end{proof}
+
+\begin{lemma}\label{lem:functional}
+Let $r>0$ and $a,b,c,d\ge0$ with $a+b+c+d=1+2r$. Let $\pi\in\R^6$ satisfy
+$\pi_D>M(\pi)$ and $M(\pi)+\pi_D-\pi_J>0$. If $\cL_{r;a,b,c,d}(\pi)\le0$, then
+$\Phi(\pi)\le(1+2r)/(1+r)$; if $\cL_{r;a,b,c,d}(\pi)<0$, the inequality is
+strict.
+\end{lemma}
+
+\begin{proof}
+Write $M=M(\pi)$, $D=\pi_D$, $J=\pi_J$ and $\kappa=(1+2r)/(1+r)$. Since the
+weights are nonnegative and sum to $1+2r$, $\cL(\pi)\ge D+rJ-(1+2r)M$. As the
+denominator $M+D-J$ is positive, $\Phi(\pi)\le\kappa$ is equivalent to
+$(2-\kappa)D+(\kappa-1)J\le\kappa M$, that is, after multiplying by $1+r$, to
+$D+rJ\le(1+2r)M$. The strict version is the same.
+\end{proof}
+
+The bounds of \IfCondTwo{Theorem~\ref{M-thm:classes}(a)(ii)
+and~(b)}{Theorem~\ref{M-thm:classes}} are obtained from
+Lemma~\ref{lem:functional}: we exhibit weights for which the functional is
+negative on every profile of the class.
+
+\IfCondTwo{%
+\section{Integer laws with near-Gaussian quotients}\label{sec:A}
+
+In this section $L$, $q$, $(S,T)$, $R=S\bmod q$, the forms $F$ with coefficient
+vectors $\ell_F$, and $q_F$, $\Sigma$, $g_F$, $\Delta_F$ are as in
+Theorem~\ref{M-thm:classes}(a). Put $Q=T\bmod q$, so that $F(S,T)\bmod
+q=F(R,Q)\bmod q$ for every form, and
+\[
+ q_J=H_e(S,T\mid R,Q)=H_e(S,T)-H_e(R,Q),\qquad
+ g_J=\ln(2\pi e)+\tfrac12\ln\det\Sigma .
+\]
+For $F$ a form we have $H_e(F(S,T))=H_e(F(S,T)\bmod q)+q_F$, because
+$F(S,T)\bmod q$ is a function of $F(S,T)$.
+
+\begin{lemma}[Comparison with cube noise]\label{lem:cube}
+For each of the five forms $F$ we have $q_F\le Lg_F$; in particular
+$\Delta_F\ge0$. Moreover $q_J\le Lg_J$.
+\end{lemma}
+
+\begin{proof}
+Write $U=F(S,T)$ and $\rho=U\bmod q$, and let $V$ be uniform on
+$[-\frac12,\frac12]^L$ and independent of $(S,T)$. Conditionally on $\rho$, the
+vector $U/q=(U_j/q_j)_j$ takes values in the translate $\rho/q+\Z^L$, so the
+cubes centred at its possible values have disjoint interiors and volume $1$.
+Hence $U/q+V$ has, conditionally on $\rho$, the density $\Prob(U/q=z\mid\rho)$
+on the cube centred at $z$, and
+\[
+ q_F=H_e(U\mid\rho)=h_e(U/q+V\mid\rho)\le h_e(U/q+V)
+ \le\sum_{j=1}^Lh_e(U_j/q_j+V_j).
+\]
+The variance of $U_j/q_j+V_j$ is $\ell_F\Sigma_j\ell_F^{\mathsf T}+\frac1{12}$,
+where $\Sigma_j=\Cov(S_j/q_j,T_j/q_j)$. The Gaussian has the largest
+differential entropy for a given variance, and $\ell_F\ell_F^{\mathsf T}\ge1$,
+so
+\[
+ q_F\le\sum_{j=1}^L\tfrac12\ln\big(2\pi e\,(\ell_F\Sigma_j\ell_F^{\mathsf T}
+ +\tfrac1{12})\big)\le\tfrac L2\ln\big(2\pi e\,\ell_F\Sigma\ell_F^{\mathsf T}
+ \big)=Lg_F,
+\]
+by concavity of $\ln$ and $\frac1L\sum_j\ell_F\Sigma_j\ell_F^{\mathsf T}+
+\frac1{12}\le\ell_F\Sigma\ell_F^{\mathsf T}$. For the joint entry the same
+argument with independent cubes $V,V'$ added to $S/q$ and $T/q$ gives
+$q_J\le\sum_j\frac12\ln\big((2\pi e)^2\det(\Sigma_j+\frac1{12}I_2)\big)\le
+Lg_J$, by concavity of $\ln\det$ on positive definite matrices.
+\end{proof}
+
+\begin{lemma}[A Gaussian inequality]\label{lem:gauss2}
+Let $(r,a,b,c,d)=(2.42,1.565,1.71,0.855,1.71)$. For every positive definite
+$\Sigma\in\R^{2\times2}$,
+\begin{equation}\label{eq:gauss2}
+ g_D+rg_J-ag_s-bg_t-cg_+-dg_-<-0.0557 ,
+\end{equation}
+where $g_F=\frac12\ln(2\pi e\,\ell_F\Sigma\ell_F^{\mathsf T})$ and $g_J=\ln(2\pi
+e)+\frac12\ln\det\Sigma$.
+\end{lemma}
+
+\begin{proof}
+Since $a+b+c+d=1+2r$, the left side is unchanged when $\Sigma$ is multiplied by
+a positive scalar, and the constants $2\pi e$ cancel. So we may assume
+$\Sigma=\left(\begin{smallmatrix}1+u&-v\\-v&1-u\end{smallmatrix}\right)$ with
+$u^2+v^2<1$. Then $\ell_F\Sigma\ell_F^{\mathsf T}$ equals $1+u$, $1-u$, $2-2v$,
+$2+2v$, $5-3u+4v$ for $F=s,t,+,-,D$, and $\det\Sigma=1-u^2-v^2$. Twice the left
+side of \eqref{eq:gauss2} is
+\[
+ \ln(5-3u+4v)+r\ln(1-u^2-v^2)-a\ln(1+u)-b\ln(1-u)-c\ln(2-2v)-d\ln(2+2v),
+\]
+and since $1-u^2-v^2\le(1-u^2)(1-v^2)$ and $r>0$ it is at most
+\begin{multline*}
+ F(u,v)=\ln(5-3u+4v)-(c+d)\ln2+(r-a)\ln(1+u)+(r-b)\ln(1-u)\\
+ +(r-c)\ln(1-v)+(r-d)\ln(1+v).
+\end{multline*}
+The coefficients $r-a,r-b,r-c,r-d$ are nonnegative, so $F$ is concave on
+$(-1,1)^2$. At $(u_0,v_0)=(-0.2371241,-0.0563451)$ we have
+$F(u_0,v_0)<-0.1114492$, $|F_u(u_0,v_0)|<7.1\cdot10^{-8}$ and
+$|F_v(u_0,v_0)|<5.2\cdot10^{-8}$ (Section~\ref{sec:numerics}). For $u^2+v^2<1$
+we have $|u-u_0|,|v-v_0|<2$, so the tangent plane gives $F(u,v)\le
+F(u_0,v_0)+2|F_u|+2|F_v|<-0.1114$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{M-thm:classes}(a)(i) and~(a)(ii)]
+Let $(r,a,b,c,d)$ be as in Lemma~\ref{lem:gauss2}, so that $a+b+c+d=1+2r=5.84$.
+Write $\rho_s,\rho_t,\rho_+,\rho_-,\rho_D,\rho_J$ for the entropies in nats of
+$R$, $Q$, $R+Q$, $R-Q$, $R-2Q$ and $(R,Q)$, computed in the group
+$\prod_j\Z/q_j\Z$. Lemma~\ref{M-lem:KT} gives $\rho_D+3\rho_J\le2\rho_s+2\rho_t+
+\rho_++2\rho_-$, and $\rho_D\le\rho_J$. Hence
+\[
+ \rho_D+2.42\rho_J=0.855(\rho_D+3\rho_J)+0.145(\rho_D-\rho_J)\le
+ a\rho_s+b\rho_t+c\rho_++d\rho_-+0.145\rho_s .
+\]
+The entropies of the forms of $(S,T)$ are $\rho_F+q_F$, and $H_e(S,T)=\rho_J+
+q_J$. By Lemma~\ref{lem:cube}, $q_D+rq_J\le L(g_D+rg_J)$, and $q_F=Lg_F-\Delta_F$
+for the tests. Adding, and using Lemma~\ref{lem:gauss2} with the matrix
+$\Sigma$,
+\begin{multline*}
+ H_e(D)+2.42H_e(S,T)-aH_e(S)-bH_e(T)-cH_e(S+T)-dH_e(S-T)\\
+ \le0.145\rho_s-0.0557L+\textstyle\sum_Fw_F\Delta_F ,
+\end{multline*}
+with $(w_s,w_t,w_+,w_-)=(a,b,c,d)$. By (A1) and (A2) the right side is at most
+$(0.145\cdot0.383-0.0557+0.0001168)L=-0.0000482L$. This proves
+\eqref{M-eq:thmA}.
+
+Let $M$ be the largest of the four test entropies. Bounding the tests by $M$
+in \eqref{M-eq:thmA} and using $H(S,T)\ge H(D)$ gives $3.42H(D)\le5.84M$, that
+is, $H(D)\le\frac{292}{171}M$. If $H(D)>M$, then $M+H(D)-H(S,T)>0$ (because
+$H(S,T)\le H(S)+H(T)\le2M$), and Lemma~\ref{lem:functional} with $r=2.42$ gives
+$\Phi(M,H(D),H(S,T))\le(1+2r)/(1+r)=\frac{292}{171}$. Part~(a)(iii) is
+Proposition~\ref{prop:transfer} below.
+\end{proof}
+
+The bound $\frac{292}{171}$ concerns the law $(S,T)$. The sets produced by
+Proposition~\ref{M-prop:amp} are obtained from a hashed subset of a type class,
+and the law of $(X,Y)$ uniform on the resulting graph need not satisfy (A1) and
+(A2). Proposition~\ref{prop:transfer}, which is
+Theorem~\ref{M-thm:classes}(a)(iii), shows that the bound nevertheless passes
+to laws that are close to the parent in the sense stated there, and
+Proposition~\ref{prop:realize} shows that suitable realizations of the
+amplification are such laws. Proposition~\ref{prop:realize} supports
+Remark~\ref{M-rem:coverage}; it is not part of
+Theorem~\ref{M-thm:classes}. It is stated for the uniform law on the hashed
+graph; that the same graph also has the set properties of
+Proposition~\ref{M-prop:amp} is Remark~\ref{rem:realizesets}.
+
+\begin{proposition}[Transfer]\label{prop:transfer}
+Let $(S,T)$, with $L$ and $q$ as in Theorem~\ref{M-thm:classes}(a), satisfy
+\eqref{M-eq:thmA}, and put
+$k=H_e(S,T)-H_e(S-2T)$ and $M=\max\{H_e(S),H_e(T),H_e(S+T),H_e(S-T)\}$. Let
+$b>0$ and $0\le\eta\le4\cdot10^{-6}$, and let $(S',T')$ be a pair of random
+variables with finite support in an abelian group such that, in nats,
+\[
+ H_e(S',T')\le b\big(H_e(S,T)-2k+\eta L\big),\qquad
+ M'\ge b\big(M-k-\eta L\big),
+\]
+where $M'=\max\{H_e(S'),H_e(T'),H_e(S'+T'),H_e(S'-T')\}$. Then
+$H_e(S'-2T')\le\frac{292}{171}M'$.
+\end{proposition}
+
+\begin{proof}
+Let $r=2.42$, $J=H_e(S,T)$ and $D=H_e(S-2T)=J-k$. Bounding the tests by $M$ in
+\eqref{M-eq:thmA} gives $D+rJ\le(1+2r)M-0.000048L$, that is,
+$(1+r)(J-2k)\le(1+2r)(M-k)-0.000048L$. Since $H_e(S'-2T')\le H_e(S',T')$,
+\begin{align*}
+ (1+r)H_e(S'-2T')&\le(1+r)b(J-2k+\eta L)\le b(1+2r)(M-k)-0.000048bL
+ +(1+r)b\eta L\\
+ &\le(1+2r)M'-bL\big(0.000048-(2+3r)\eta\big)\le(1+2r)M',
+\end{align*}
+because $(2+3r)\eta\le9.26\cdot4\cdot10^{-6}<0.000048$.
+\end{proof}
+
+\begin{proposition}[Realization]\label{prop:realize}
+Let $(S,T)$ satisfy the hypotheses of Theorem~\ref{M-thm:classes}(a), have
+rational probabilities, and satisfy $H(S-2T)>M$, where $M$ is the largest of
+the four test entropies. Let $\Phi_\mu=\Phi(M,H(S-2T),H(S,T))$. Then for every
+$c$ with $0<c<\Phi_\mu$ and every $b_0$ there are an integer $b\ge b_0$ and a
+nonempty finite set $G\subset\Z\times\Z$ on which $(x,y)\mapsto x-y$ is
+injective, such that, with $(X,Y)$ uniform on $G$ and
+$M''=\max\{H(X),H(Y),H(X+Y),H(X+2Y)\}$,
+\begin{enumerate}
+\item[(a)] $H(X-Y)\ge cM''>0$, and
+\item[(b)] the pair $(X+Y,Y)$ satisfies the hypotheses of
+Proposition~\ref{prop:transfer} with this $b$ and $\eta=4\cdot10^{-6}$.
+\end{enumerate}
+In particular $H(X-Y)\le\frac{292}{171}M''$.
+\end{proposition}
+
+\begin{proof}
+We follow the proof of Proposition~\ref{M-prop:amp} and change only the choice
+of the outcome of the random hash. By Lemma~\ref{M-lem:encode} we may assume
+that $(S,T)$ takes values in $\Z^2$; this changes no entropy. Write $\mu$ for
+its law, $J=H(S,T)$, $D=H(S-2T)$, $\kappa=J-D$ (in bits), and fix a test $F_0$
+with $H(F_0(S,T))=M$. Recall $J-2\kappa=2D-J>0$ and $M-\kappa>0$, and note
+$J-M-\kappa=D-M>0$.
+
+Let $\Omega=\Omega_b$, $\ell$, $\nu$ and $\lambda=2^{\sqrt b}$ be as in the
+proof of Proposition~\ref{M-prop:amp}, and let $(\Lambda,\alpha,\beta)$ be the
+random hash of Lemma~\ref{M-lem:hash}. Let $Z$ be the number of kept pairs, let
+$X_0=|G|$, where $G$ is the set defined in the proof of Lemma~\ref{M-lem:hash}
+($G=\emptyset$ if the outcome is crowded, and otherwise the kept pairs whose
+target is not the target of another kept pair), and let $Y_0$ be the number of
+ordered pairs of distinct kept elements of $\Omega$ with the same value of
+$F_0$. All $O(\cdot)$ below depend only on $\mu$.
+
+\emph{Probabilities.} Let $x=(\bs,\bt)$ and $x'=(\bs',\bt')$ be distinct
+elements of $\Omega$. The vectors $\bs'-\bs$ and $\bt'-\bt$ are not both zero
+modulo $\ell$, since $s$ and $t$ are tests. Given that $x$ is kept, $x'$ is kept
+if and only if $\Lambda(\bs'-\bs)=\Lambda(\bt'-\bt)=0$; this has probability
+$\nu^{-2}$ if these two vectors span a two-dimensional subspace of $\F_\ell^b$
+and $\nu^{-1}$ if they span a line. If $F_0(x)=F_0(x')$, then
+$F_0(\bs'-\bs,\bt'-\bt)=0$, and $F_0$ has a nonzero coefficient vector in
+$\{0,\pm1\}^2$, so the two vectors span a line. For a line there is
+$(\lambda_1,\lambda_2)\in\F_\ell^2\setminus\{0\}$, determined up to a scalar,
+with $\lambda_1(\bs'-\bs)+\lambda_2(\bt'-\bt)=0$. For given $x$ and given
+$(\lambda_1:\lambda_2)$, the pair $x'$ is determined by $\bs'$ if
+$\lambda_2\ne0$ (as $\bt'\bmod\ell$, hence $\bt'$, is then determined) and by
+$\bt'$ if $\lambda_2=0$ (as then $\bs'=\bs$). By Lemma~\ref{M-lem:types}(ii)
+there are at most $2^{bM}$ choices of either, so at most $(\ell+1)|\Omega|2^{bM}$
+ordered pairs span a line. By Lemma~\ref{M-lem:types}(iii) at most
+$|\Omega|2^{b(J-M)}$ ordered pairs have $F_0(x)=F_0(x')$. Since $\E Z=
+|\Omega|\nu^{-2}$, we obtain
+\begin{gather*}
+ \E Z^2\le\E Z+(\E Z)^2+(\ell+1)|\Omega|2^{bM}\nu^{-3}
+ =(1+\theta_b)(\E Z)^2,\\
+ \E Y_0\le|\Omega|2^{b(J-M)}\nu^{-3}=\E Z\cdot2^{b(J-M)}\nu^{-1},
+\end{gather*}
+where $\theta_b=1/\E Z+(\ell+1)2^{bM}\nu/|\Omega|$. By
+Lemma~\ref{M-lem:types}(i) and $2^{b\kappa+\sqrt b}\le\nu<\ell2^{b\kappa+\sqrt
+b}$, we have $\theta_b\le2^{-b(J-2\kappa)+O(\sqrt b)}+2^{-b(D-M)+O(\sqrt b)}$,
+so $\theta_b\le1$ for large $b$.
+
+\emph{Choice of the outcome.} By \eqref{M-eq:EG}, $\E X_0\ge\E Z/2$ for
+$b\ge12$. Since $X_0\le Z$,
+\[
+ \E\big[X_0\mathbf 1\{Z>16\E Z\}\big]\le\E\big[Z\mathbf 1\{Z>16\E Z\}\big]\le
+ \frac{\E Z^2}{16\,\E Z}\le\frac{\E Z}8 .
+\]
+Let $\tau=\E Z/(4\E Y_0)$ if $\E Y_0>0$, and $\tau=0$ otherwise (then $Y_0=0$
+almost surely). The random variable $\Psi=X_0\mathbf1\{Z\le16\E Z\}-\tau Y_0$
+has $\E\Psi\ge\E Z/2-\E Z/8-\E Z/4=\E Z/8$. Fix an outcome with $\Psi\ge\E Z/8$.
+Then $X_0>0$, so the outcome is not crowded and $G\ne\emptyset$; moreover
+$Z\le16\E Z$, $X_0\ge\E Z/8$, and $\tau Y_0\le X_0\le16\E Z$, so $Y_0\le
+64\E Y_0$. This $G=G_b$ has properties (a) and (c) of Lemma~\ref{M-lem:hash},
+and $|G_b|\ge|\Omega|/(8\nu^2)$ in place of (b). Define $A$, $B$ and $G$ from
+$G_b$ as in the proof of Proposition~\ref{M-prop:amp}, and transfer them to
+$\Z$ by Lemma~\ref{M-lem:encode}. Then $a-b$ is injective on $G$, and with
+$(X,Y)$ uniform on $G$ we have $H(X-Y)=\log|G_b|\ge b(J-2\kappa)-O(\sqrt b)$,
+while each test takes at most $2^{b(M-\kappa)+O(\sqrt b)}$ values on $G_b$,
+so $M''\le b(M-\kappa)+O(\sqrt b)$; the factor $8$ instead of $2$ changes
+only the $O(\sqrt b)$ terms. Since $(J-2\kappa)/(M-\kappa)=\Phi_\mu>c$, this
+gives $H(X-Y)\ge cM''$ for large $b$; and $M''>0$ for large $b$ by the second
+estimate below.
+
+\emph{The two estimates.} Let $(X,Y)$ be uniform on $G$; then $(X+Y,Y)$ is
+uniform on $G_b$, and its five forms are $\bs,\bt,\bs+\bt,\bs-\bt,\bs-2\bt$ on
+$G_b$. We have $H(X+Y,Y)=\log|G_b|\le\log Z\le\log(16|\Omega|\nu^{-2})\le
+b(J-2\kappa)+4$. Next, for $u\in\Z^b$ let $n_u$ be the number of elements of
+$G_b$ with $F_0=u$. As $G_b$ consists of kept pairs, $\sum_un_u^2\le
+|G_b|+Y_0$, and therefore
+\[
+ \sum_u\Big(\frac{n_u}{|G_b|}\Big)^2\le\frac8{\E Z}+\frac{64\cdot64\,
+ \E Y_0}{(\E Z)^2}\le\frac{8\nu^2}{|\Omega|}+\frac{4096\,\nu\,
+ 2^{b(J-M)}}{|\Omega|}\le2^{-b(M-\kappa)+O(\sqrt b)},
+\]
+using $J-2\kappa\ge M-\kappa$. Since Shannon entropy is at least the R\'enyi
+entropy of order $2$, the entropy of $F_0$ under the uniform law on $G_b$ is at
+least $b(M-\kappa)-O(\sqrt b)$, and so is the largest test entropy $M'$ of
+$(X+Y,Y)$. In nats, with $k=\kappa\ln2$, the two estimates read
+$H_e(X+Y,Y)\le b(H_e(S,T)-2k)+O(\sqrt b)$ and $M'\ge b(M\ln2-k)-O(\sqrt b)$.
+For $b$ so large that $O(\sqrt b)\le4\cdot10^{-6}bL$ (note $L\ge1$), these are
+the hypotheses of Proposition~\ref{prop:transfer}, which gives~(b); and $M''=M'$
+is then positive. Finally,
+$H(X-Y)=H(\bs-2\bt)$ and $\{H(X),H(Y),H(X+Y),H(X+2Y)\}$ are the entropies of
+$\bs-\bt,\bt,\bs,\bs+\bt$ on $G_b$, so Proposition~\ref{prop:transfer} gives the
+last assertion. The encoding of Lemma~\ref{M-lem:encode} from $\Z^b$ to $\Z$
+changes none of these entropies.
+\end{proof}
+
+\begin{remark}[Sets; formal verification pending]\label{rem:realizesets}
+We expect that for every $N_0$ and all large $b$ the sets $A,B,G$ of the
+proof of Proposition~\ref{prop:realize} also have the properties stated in
+Proposition~\ref{M-prop:amp}: $\mathcal N=\max\{|A|,|B|,|A\stackrel{G}{+}B|,
+|A\stackrel{G}{+}2B|\}\ge N_0$ and $|A\stackrel{G}{-}B|\ge\mathcal N^c$. The
+remaining steps of the proof of Proposition~\ref{M-prop:amp} give this, since
+the factor $8$ in $|G_b|\ge|\Omega|/(8\nu^2)$ changes only the $O(\sqrt b)$
+term there. This set form is not part of the formalization of
+Theorem~\ref{M-thm:classes}(a), and its formal verification is pending.
+\end{remark}
+
+\begin{remark}\label{rem:KTweights}
+The same argument with the Katz--Tao weights $(r,a,b,c,d)=(3,2,2,1,2)$ needs no
+hypothesis on $H_e(R)$, because the residue part is then exactly
+Lemma~\ref{M-lem:KT}. With the majorant $F$ of the proof of
+Lemma~\ref{lem:gauss2} for these weights, one has
+$F(u_0,v_0)+2|F_u(u_0,v_0)|+2|F_v(u_0,v_0)|<-0.3812$ at
+$(u_0,v_0)=(-0.25836265,-0.08920978)$ (Section~\ref{sec:numerics}). Hence every
+pair $(S,T)$ in $\Z^L\times\Z^L$ with finite support and every vector of moduli
+$q$ satisfy, in nats and with $M$ the largest of the four test entropies,
+\begin{equation}\label{eq:KTvalue}
+ 7M-3H_e(S,T)-H_e(S-2T)\ \ge\ 0.1906\,L-\big(2\Delta_s+2\Delta_t+\Delta_+
+ +2\Delta_-\big).
+\end{equation}
+One may ask whether there is $c>0$ such that every difference-injective law
+($H(S,T)=H(S-2T)$) with $H(S-2T)/M$ sufficiently close to $\frac74$ admits $L$
+and $q$ for which the right side of \eqref{eq:KTvalue} is at least $cM$. Since the
+set and entropy versions of $\Cth$ are equal, this statement is equivalent to
+$\Cth<\frac74$. If it holds, then such laws satisfy
+$H(S-2T)\le\frac{7-c}4M$; the uniform law on a graph whose difference map is
+injective is such a law, and every graph $G$ contains a subgraph on which the
+difference map is injective, with the same difference set and with test sets
+contained in those of $G$; so $\Cth<\frac74$. Conversely, if $\Cth<\frac74$ then
+no law has $H(S-2T)/M>\Cth$, and the statement holds vacuously. It is therefore
+a reformulation of the problem rather than a reduction of it.
+\end{remark}
+}{}
+
+\section{Gaussian vectors}\label{sec:gauss}
+
+For $m\ge1$ and a positive definite $C\in\R^{2m\times2m}$ let $\pi^G(C)\in\R^6$
+be the profile of differential entropies $h(A)$, $h(B)$, $h(A+B)$, $h(A-B)$,
+$h(A-2B)$, $h(A,B)$ of a centred Gaussian vector $(A,B)$ in $\R^m\times\R^m$
+with covariance $C$. For $m=1$ and
+$C_{u,v}=\left(\begin{smallmatrix}1+u&-v\\-v&1-u\end{smallmatrix}\right)$,
+$P_G(u,v)$ is $\pi^G(C_{u,v})$ minus $\frac12\log(2\pi e)$ on each single entry
+and minus $\log(2\pi e)$ on the joint entry. Only part~(i) of the next lemma is
+used in the proof of Theorem~\ref{M-thm:classes}; part~(ii) shows that the
+bounds of Theorem~\ref{M-thm:classes}\PB{} persist when $m\,P_G(u,v)$ is replaced
+by $\pi^G(C)$ for an arbitrary positive definite $C\in\R^{2m\times2m}$, which is
+an extension not needed in the paper.
+
+For $r\ge0$ and $a,b,c,d\ge0$ with $a+b+c+d=1+2r$, and for $u^2+v^2<1$, put
+\begin{multline}\label{eq:Ffull}
+ \mathcal F(u,v)=\ln(5-3u+4v)+r\ln(1-u^2-v^2)-a\ln(1+u)-b\ln(1-u)\\
+ -c\ln(2-2v)-d\ln(2+2v).
+\end{multline}
+
+\begin{lemma}[Reduction to one coordinate]\label{lem:gaussred}
+Let $r\ge0$ and $a,b,c,d\ge0$ with $a+b+c+d=1+2r$, and let $\cL=\cL_{r;a,b,c,d}$.
+\begin{enumerate}
+\item[(i)] For every positive definite $C'\in\R^{2\times2}$ there are $t>0$ and
+$u^2+v^2<1$ with $C'=t\left(\begin{smallmatrix}1+u&-v\\-v&1-u
+\end{smallmatrix}\right)$, and $2\ln2\cdot\cL(\pi^G(C'))=\mathcal F(u,v)$. In
+particular $\cL(m\,P_G(u,v))=\frac m{2\ln2}\mathcal F(u,v)$ for $m\ge1$ and
+$u^2+v^2<1$.
+\item[(ii)] For every $m\ge1$ and every positive definite $C\in\R^{2m\times2m}$,
+\[
+ \cL(\pi^G(C))\ \le\ \frac m{2\ln2}\,\sup_{u^2+v^2<1}\mathcal F(u,v).
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Take $t=\frac12\tr C'$; then $C'$ has the stated form, and $u^2+v^2<1$
+because $\det C'>0$. The numbers $\ell C'\ell^{\mathsf T}/t$ for
+$\ell=(1,0)$, $(0,1)$, $(1,1)$, $(1,-1)$, $(1,-2)$ are $1+u$, $1-u$, $2-2v$,
+$2+2v$, $5-3u+4v$, and $\det C'=t^2(1-u^2-v^2)$. The factors $t$ and $2\pi e$ cancel because
+$a+b+c+d=1+2r$. The last assertion follows from the case $t=1$, by the
+invariance of $\cL$ under the shift that relates $P_G(u,v)$ and
+$\pi^G(C_{u,v})$, and by linearity.
+
+(ii) Let $(A,B)$ be a centred Gaussian vector in $\R^m\times\R^m$ with
+covariance $C$, so that the entries of $\pi^G(C)$ are $h(A)$, $h(B)$, $h(A+B)$,
+$h(A-B)$, $h(A-2B)$, $h(A,B)$. Replacing $(A,B)$ by $(PA,PB)$ for an invertible
+real $P$ adds $\log|\det P|$ to each single entry and twice this to the joint
+entry, so it does not change $\cL$. Choosing $P$ with $P\Cov(A-2B)P^{\mathsf
+T}=I_m$ we may assume that $D:=A-2B$ has covariance $I_m$. Then $B=ZD+N$ with
+$Z=\Cov(B,D)$ and $N$ a centred Gaussian vector independent of $D$, and
+$A=D+2B$.
+
+Let $(A',B')$ and $(A'',B'')$ be independent copies of $(A,B)$ and put
+$\tilde A=A'+\mathrm iA''$, $\tilde B=B'+\mathrm iB''\in\C^m$, viewed as vectors
+in $\R^{2m}$. Each entry of the profile of $(\tilde A,\tilde B)$ is twice the
+corresponding entry for $(A,B)$. The vector $V=(\tilde A,\tilde B)$ is
+circular: $e^{\mathrm i\theta}V$ has the law of $V$ for every real $\theta$,
+because a rotation of the plane maps a pair of independent copies of a centred
+Gaussian vector to a pair with the same law. By the Schur decomposition there is
+a unitary $U\in\C^{m\times m}$ such that $UZU^*$ is lower triangular. The map
+$v\mapsto Uv$ is real-linear on $\R^{2m}$ with determinant $|\det U|^2=1$, so
+replacing $(\tilde A,\tilde B)$ by $(U\tilde A,U\tilde B)$ changes no entropy.
+After this replacement $\tilde D=\tilde A-2\tilde B$ has independent real
+coordinates of variance $1$, since a unitary map acts on $\R^{2m}$ as an
+orthogonal map, and $\tilde B=Z'\tilde D+
+\tilde N$ with $Z'=UZU^*$ lower triangular and $\tilde N$ independent of
+$\tilde D$.
+
+For $1\le j\le m$ let $\mathcal P_j=(\tilde A_k,\tilde B_k)_{k<j}$. It is a
+function of $(\tilde D_k)_{k<j}$ and $\tilde N$, so $\tilde D_j$ is independent
+of $\mathcal P_j$. By the chain rule,
+\[
+ h(\tilde D)=\sum_jh(\tilde D_j)=\sum_jh(\tilde D_j\mid\mathcal P_j),\qquad
+ h(\tilde A,\tilde B)=\sum_jh(\tilde A_j,\tilde B_j\mid\mathcal P_j),
+\]
+and for each test $F$, since $(F(\tilde A,\tilde B)_k)_{k<j}$ is a function of
+$\mathcal P_j$,
+\[
+ h(F(\tilde A,\tilde B))=\sum_jh\big(F(\tilde A_j,\tilde B_j)\,\big|\,
+ F(\tilde A,\tilde B)_{<j}\big)\ \ge\ \sum_jh\big(F(\tilde A_j,\tilde B_j)
+ \,\big|\,\mathcal P_j\big).
+\]
+As the tests have nonpositive coefficients in $\cL$, we get $2\cL(\pi^G(C))\le
+\sum_j\Lambda_j$, where $\Lambda_j$ is $\cL$ applied to the conditional
+entropies given $\mathcal P_j$ of the five forms and of the pair
+$(\tilde A_j,\tilde B_j)$.
+
+Let $(\varrho_1,\varrho_2)=(\tilde A_j,\tilde B_j)-\E[(\tilde A_j,\tilde
+B_j)\mid\mathcal P_j]$. For jointly Gaussian vectors the conditional entropies
+given $\mathcal P_j$ are the entropies of the corresponding residuals, which are
+$F(\varrho_1,\varrho_2)$ for the forms and $(\varrho_1,\varrho_2)$ for the pair.
+The conditional expectation is a real-linear function $K$ of $\mathcal P_j$, and
+circularity of $V$ gives $K(e^{\mathrm i\theta}p)=e^{\mathrm i\theta}K(p)$, so
+the residual is a complex-linear image of $V$ and is circular. For a circular
+complex Gaussian scalar $W$, the identity in law $\mathrm iW\sim W$ shows that
+$\Real W$ and $\Imag W$ have equal variances and zero covariance, so
+$h(W)=2h(\Real W)$; for the circular pair $(\varrho_1,\varrho_2)$ it shows that
+$\Imag(\varrho_1,\varrho_2)$ has the law of $\Real(\varrho_1,\varrho_2)$, so
+$h(\varrho_1,\varrho_2)\le2h(\Real\varrho_1,\Real\varrho_2)$. The covariance
+$C_j'$ of $(\Real\varrho_1,\Real\varrho_2)$ is positive definite since $V$ has
+a nonsingular covariance. As $r\ge0$, we obtain $\Lambda_j\le2\cL(\pi^G(C_j'))$,
+and by~(i) this is at most $\frac1{\ln2}\sup\mathcal F$. Summing over $j$ and
+dividing by $2$ proves~(ii).
+\end{proof}
+
+\section{Residue estimates}\label{sec:residue}
+
+In this section $(R,Q)$ is a pair of random variables with finite support in a
+finite abelian group $\cG$, and we write
+\[
+ h_s=H(R),\ h_t=H(Q),\ h_+=H(R+Q),\ h_-=H(R-Q),\ h_D=H(R-2Q),\ J=H(R,Q),
+\]
+so that $\pi(R,Q)=(h_s,h_t,h_+,h_-,h_D,J)$, and $\Delta=2h_s+2h_t+h_++2h_--h_D
+-3J\ge0$ by Lemma~\ref{M-lem:KT}. For $2\le r\le3$ put $\lambda=3-r$.
+
+\begin{lemma}[Excess identity]\label{lem:excess}
+Let $a=b=\frac{1+r}2$, $c=\frac r3$, $d=\frac{2r}3$, and let
+$E=h_D-\frac12(h_s+h_t)$. Then $\cL_{r;a,b,c,d}(\pi(R,Q))=(1-\frac r3)E-
+\frac r3\Delta$.
+\end{lemma}
+
+\begin{proof}
+This is an identity between linear forms in the six entries: the coefficient of
+$h_D$ on the right is $(1-\frac r3)+\frac r3=1$, that of $J$ is $r$, those of
+$h_s$ and $h_t$ are $-\frac12(1-\frac r3)-\frac{2r}3=-\frac{1+r}2$, and those of
+$h_+$ and $h_-$ are $-\frac r3$ and $-\frac{2r}3$.
+\end{proof}
+
+Let $\phi:\cG\to\F_2^n$ be a homomorphism and $W=\phi(R-Q)$. Since
+$\phi(2Q)=0$, also $W=\phi(R+Q)$, and $W$ is a function of $R+Q$, of $R-Q$ and
+of $(R,Q)$. Put
+\begin{gather*}
+ w=H(W),\qquad\iota_1=I(R;W),\qquad\iota_2=I(Q;W),\qquad
+ I_\times=I(R+Q;R-Q),\\
+ \sigma_1=H(R\mid Q,W),\qquad\sigma_2=H(Q\mid R,W).
+\end{gather*}
+Since $(Q,W)$ determines $\phi(R)=W+\phi(Q)$, we have $\sigma_1\le H(R\mid
+\phi(R))$, and likewise $\sigma_2\le H(Q\mid\phi(Q))$.
+
+\begin{lemma}[Binary quotient]\label{lem:binary}
+Let $2\le r\le3$, $c=1$, $d=r-1$, and $a,b\in\R$ with $a+b=1+r$. Then
+\[
+ \cL_{r;a,b,c,d}(\pi(R,Q))\le(a-r+1)(\sigma_2-\iota_1)+(b-r+1)(\sigma_1-\iota_2)
+ -\lambda(I_\times-w).
+\]
+In particular, if $a,b\ge r-1$, then $\cL_{r;a,b,c,d}(\pi(R,Q))\le
+\lambda\max\{\sigma_1,\sigma_2\}$.
+\end{lemma}
+
+\begin{proof}
+Since $W$ is a function of $(R,Q)$, $J=H(R,W)+\sigma_2=h_s+w-\iota_1+\sigma_2$,
+so
+\begin{equation}\label{eq:axes}
+ h_s=J-w+\iota_1-\sigma_2,\qquad h_t=J-w+\iota_2-\sigma_1 .
+\end{equation}
+Put $z=h_D-h_s$, $P=h_+-w=H(R+Q\mid W)$ and $P'=h_--w=H(R-Q\mid W)$.
+
+The pairs $(R+Q,R-Q)$ and $(2Q,R-Q)$ determine each other, so
+\[
+ h_++h_--I_\times=H(2Q)+H(R-Q\mid2Q)\ge H(2Q)+H(R-Q\mid Q)=H(2Q)+J-h_t .
+\]
+As $R-2Q$ is a function of $(R,2Q)$, $z\le H(2Q)$. With \eqref{eq:axes} and
+$J-h_t=w-\iota_2+\sigma_1$ this gives
+\begin{equation}\label{eq:z1}
+ z\le P+P'+\iota_2-\sigma_1-(I_\times-w),
+\end{equation}
+and $I_\times\ge I(W;W)=w$ because $W$ is a function of both $R+Q$ and $R-Q$.
+Second, $\Delta\ge0$ reads $z\le h_s+2h_t+h_++2h_--3J$, which by \eqref{eq:axes}
+is
+\begin{equation}\label{eq:z2}
+ z\le P+2P'+\iota_1+2\iota_2-\sigma_2-2\sigma_1 .
+\end{equation}
+Multiplying \eqref{eq:z1} by $\lambda$ and \eqref{eq:z2} by $r-2$ and adding,
+\[
+ z\le P+(r-1)P'+(r-2)\iota_1+(r-1)\iota_2-(r-1)\sigma_1-(r-2)\sigma_2
+ -\lambda(I_\times-w).
+\]
+On the other hand, by \eqref{eq:axes} and $a+b=1+r$,
+\[
+ \cL=z+(1-a)h_s-bh_t+rJ-h_+-(r-1)h_-
+ =z-P-(r-1)P'+(1-a)(\iota_1-\sigma_2)-b(\iota_2-\sigma_1).
+\]
+Substituting the bound for $z$ gives the stated inequality. If $a,b\ge r-1$, the
+terms with $\iota_1,\iota_2$ and $I_\times-w$ are nonpositive, and
+$(a-r+1)+(b-r+1)=\lambda$.
+\end{proof}
+
+\begin{lemma}[Two kinds of blocks]\label{lem:blocks}
+Let $2\le r<3$, $c=\frac r3$, $d=\frac{2r}3$, $\alpha>\frac43$,
+$a=2-\alpha\lambda$ and $b=2+(\alpha-1)\lambda$, so that $a+b=1+r$, and let
+$k\ge0$.
+\begin{enumerate}
+\item[(i)] If $h_s=h_t$ and $h_D\le h_t+k\log3$, then
+$\cL_{r;a,b,c,d}(\pi(R,Q))\le\frac\lambda3k\log3$.
+\item[(ii)] If there are $n\le k$ and a homomorphism $\phi:\cG\to\F_2^n$ with
+$H(R\mid\phi(R))\le k/20$, then $\cL_{r;a,b,c,d}(\pi(R,Q))\le
+\frac\lambda3\cdot\frac{66\alpha-63}{20}k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Comparing coefficients as in Lemma~\ref{lem:excess},
+$\cL=-\frac r3\Delta+\frac\lambda3(h_D-h_t)+(\frac{2r}3+\frac\lambda3-b)h_t+
+(\frac{2r}3-a)h_s$, and when $h_s=h_t$ the last two terms add to
+$(\frac{4r}3+\frac\lambda3-1-r)h_t=0$. Now use $\Delta\ge0$.
+
+(ii) Let $\cL'=\cL_{r;r-1,2,1,r-1}$. By Lemma~\ref{lem:binary} with $a=r-1$,
+$b=2$, $\cL'\le\lambda(\sigma_1-\iota_2)$. The weights of $\cL$ and $\cL'$
+differ by $(\lambda(1-\alpha),(\alpha-1)\lambda,-\frac\lambda3,\frac\lambda3)$
+on $(h_s,h_t,h_+,h_-)$, so
+\[
+ \frac3\lambda(\cL-\cL')=3(\alpha-1)(h_s-h_t)+P-P' .
+\]
+Here $P\le H(R,Q\mid W)=h_s-\iota_1+\sigma_2$ and $P'\ge H(R-Q\mid R,W)=
+\sigma_2$, so $P-P'\le h_s-\iota_1$; and $h_s-h_t=\iota_1-\iota_2+\sigma_1-
+\sigma_2$ by \eqref{eq:axes}. Hence
+\[
+ \frac3\lambda\cL\le3\alpha\sigma_1-3(\alpha-1)\sigma_2-3\alpha\iota_2
+ +(3\alpha-4)\iota_1+h_s\le3\alpha\sigma_1+(3\alpha-3)h_s,
+\]
+using $\alpha>\frac43$ and $\iota_1\le h_s$. Finally $\sigma_1\le
+H(R\mid\phi(R))\le k/20$ and $h_s\le H(\phi(R))+H(R\mid\phi(R))\le
+\frac{21}{20}k$, which give $\frac3\lambda\cL\le\frac{66\alpha-63}{20}k$.
+\end{proof}
+
+\begin{remark}
+Condition (i) holds, for instance, whenever $R$ and $Q$ are both uniform on
+$\cG$, however they are coupled: then $h_D\le\log|\cG|=h_t$.
+\end{remark}
+
+\section{Proof of Theorem~\ref{M-thm:classes}\PB{}}\label{sec:bcd}
+
+Throughout this section $\pi=P'=\pi(R,Q)+m\,P_G(u,v)$ is the lifted profile of
+Theorem~\ref{M-thm:classes}\PB{}, with $D'>M'$ (and $2M'>J'$).
+
+\begin{lemma}[Quadratic majorant]\label{lem:quad}
+Let $r>0$ and $a,b,c,d\in(0,r)$ with $a+b=1+r$ and $c+d=r$, put
+$A=\min\{r-a,r-b\}$ and $B'=\min\{r-c,r-d\}$, and let
+\[
+ G(u,v)=\ln(5-3u+4v)-r\ln2+(r-a)\ln(1+u)+(r-b)\ln(1-u)+(r-c)\ln(1-v)
+ +(r-d)\ln(1+v)
+\]
+on $(-1,1)^2$. Then $\mathcal F\le G$ on $\{u^2+v^2<1\}$, and for every
+$(U,V)\in(-1,1)^2$,
+\[
+ \sup_{u^2+v^2<1}\mathcal F(u,v)\ \le\ G(U,V)+\frac{G_u(U,V)^2}{2A}
+ +\frac{G_v(U,V)^2}{2B'} .
+\]
+\end{lemma}
+
+\begin{proof}
+The upper bound follows from $1-u^2-v^2\le(1-u^2)(1-v^2)$ and $c+d=r$. The
+function $\ln(5-3u+4v)$ is concave. The second derivative of
+$(r-a)\ln(1+u)+(r-b)\ln(1-u)$ is $-(r-a)(1+u)^{-2}-(r-b)(1-u)^{-2}\le-A$,
+because one of $1\pm u$ is at most $1$; similarly in $v$. So the Hessian of $G$
+is at most $-\mathrm{diag}(A,B')$ on the convex set $(-1,1)^2$, and Taylor's
+formula along segments gives $G(u,v)\le G(U,V)+G_u\delta_u+G_v\delta_v-
+\frac A2\delta_u^2-\frac{B'}2\delta_v^2$ with $\delta=(u-U,v-V)$. Maximizing
+over $\delta$ gives the claim.
+\end{proof}
+
+We write $\mathcal B$ for the right side of Lemma~\ref{lem:quad} divided by
+$\ln2$. By Lemmas~\ref{lem:gaussred}(i) and~\ref{lem:quad}, for every $m\ge1$
+and $u^2+v^2<1$,
+\begin{equation}\label{eq:gaussB}
+ \cL(m\,P_G(u,v))\le\tfrac m2\mathcal B .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{M-thm:classes}\PB{}(i)]
+Let $r=2.366761006798$, $V=0.142345877$, $\lambda=3-r$, $\eta=1/50000$, $c=1$,
+$d=r-1$, and let $a\le b$ be defined by $a+b=1+r$ and $b-a=3/(5+4V)$. Then
+$r-1\le a<b<r$ and $0<c,d<r$, and with $(U,V)=(0,V)$ one has
+$\mathcal B<-2\lambda\eta$ (Section~\ref{sec:numerics}). By
+Lemma~\ref{lem:binary} and the hypothesis of~\PB{}(i),
+$\cL(\pi(R,Q))\le\lambda\eta m$. By \eqref{eq:gaussB},
+$\cL(m\,P_G(u,v))\le\frac m2\mathcal B<-\lambda\eta m$. Hence $\cL(\pi)<0$. By
+Lemmas~\ref{lem:denominator} and~\ref{lem:functional}, $\Phi(\pi)<(1+2r)/(1+r)
+<1.702978620110$. The parenthetical sufficient condition in~\PB{}(i) holds because
+$\sigma_1\le H(R\mid\phi(R))$ and $\sigma_2\le H(Q\mid\phi(Q))$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{M-thm:classes}\PB{}(ii)]
+Let $r=2.671168339288$, $V=-0.027364945$, $\lambda=3-r$, $c=\frac r3$,
+$d=\frac{2r}3$, and $a\le b$ with $a+b=1+r$ and $b-a=3/(5+4V)$. Then
+$0<a<b<r$, $\alpha=(2-a)/\lambda>\frac43$, $a=2-\alpha\lambda$,
+$b=2+(\alpha-1)\lambda$, $(66\alpha-63)/20<\log3$, and with $(U,V)=(0,V)$ one
+has $\mathcal B<-\frac23\lambda\log3$ (Section~\ref{sec:numerics}). The six
+entries of $\pi(R,Q)$ are the sums of the entries of the blocks
+$\pi(R_\beta,Q_\beta)$, since the blocks are independent and each form acts
+blockwise. By Lemma~\ref{lem:blocks}, each block has
+$\cL(\pi(R_\beta,Q_\beta))\le\frac\lambda3k_\beta\log3$, so
+$\cL(\pi(R,Q))\le\frac\lambda3m\log3$. With \eqref{eq:gaussB} we get
+$\cL(\pi)<0$, and $\Phi(\pi)<(1+2r)/(1+r)<1.727607151844$ as before.
+\end{proof}
+
+For part~\PB{}(iii) let $C_d=1.734435464403$, $r=(C_d-1)/(2-C_d)$, so that
+$(1+2r)/(1+r)=C_d$ and $\frac52<r<3$, and let $a=b=\frac{1+r}2$, $c=\frac r3$,
+$d=\frac{2r}3$. Then $\mathcal F=F_r$ with
+\[
+ F_r(u,v)=\ln(5-3u+4v)+r\ln(1-u^2-v^2)-\tfrac{1+r}2\ln(1-u^2)-\tfrac r3
+ \ln(1-v)-\tfrac{2r}3\ln(1+v)-r\ln2 .
+\]
+Put $f=F_r+4(1-\frac r3)\ln2$ and
+\[
+ G_r(u,v)=\ln(5-3u+4v)+\tfrac{r-1}2\ln(1-u^2)+\tfrac r3\big(\ln(1-v^2)+
+ \ln(1-v)\big)-r\ln2 .
+\]
+
+\begin{lemma}\label{lem:Eclass}
+$\sup_{u^2+v^2<1}f(u,v)<0$.
+\end{lemma}
+
+\begin{proof}
+Let $p_0=(u_0,v_0)=(-0.2774113901,-0.0642248527)$; then $|u_0|,|v_0|<\frac3{10}$.
+Section~\ref{sec:numerics} gives
+\[
+ f(p_0)+5\big(|f_u(p_0)|+|f_v(p_0)|\big)^2<0,\qquad|\nabla G_r(p_0)|<\tfrac1{25},
+ \qquad G_r(p_0)-F_r(p_0)<\tfrac1{500}.
+\]
+
+\emph{The square $\mathcal Q=\{|u|,|v|\le\frac25\}$.} It lies in the disc. The
+Hessian of $\ln(5-3u+4v)$ is negative semidefinite, and that of
+$\ln(1-u^2-v^2)$ is at most $-2I/(1-u^2-v^2)$. The remaining terms of $F_r$ are
+functions of one variable, with second derivatives
+$(1+r)(1+u^2)(1-u^2)^{-2}$ and $\frac r3(1-v)^{-2}+\frac{2r}3(1+v)^{-2}$. Using
+$1-u^2-v^2\le1-u^2$ and $\le1-v^2$, the Hessian of $f$ is at most the diagonal
+matrix with entries
+\[
+ -\frac{r-1-(3r+1)u^2}{(1-u^2)^2}\le-\frac{13r-29}{25},\qquad
+ -\frac{r(1-3v^2+\frac23v)}{(1-v^2)^2}\le-\frac{19r}{75},
+\]
+and both bounds are at most $-\frac1{10}$ since $r>\frac52$. Hence, on
+$\mathcal Q$, $f(p)\le f(p_0)+\nabla f(p_0)\cdot(p-p_0)-\frac1{20}|p-p_0|^2\le
+f(p_0)+5|\nabla f(p_0)|^2<0$, as $|\nabla f|\le|f_u|+|f_v|$.
+
+\emph{Outside $\mathcal Q$.} As in Lemma~\ref{lem:quad}, $F_r\le G_r$ on the
+disc. The second derivative of $\frac{r-1}2\ln(1-u^2)$ is
+$-(r-1)(1+u^2)(1-u^2)^{-2}\le-\frac32$, and that of $\frac r3(\ln(1-v^2)+
+\ln(1-v))$ is $-\frac r3(2/p^2+1/q^2)$ with $p=1-v$, $q=1+v$, $p+q=2$. The bound
+$2/p^2+1/q^2\ge1.81$ holds in the three cases $p\le\frac{21}{20}$,
+$\frac{21}{20}\le p\le\frac75$ and $p\ge\frac75$, by $2/p^2\ge2(\frac{20}{21})^2$,
+by $2/p^2+1/q^2\ge2(\frac57)^2+(\frac{20}{19})^2$, and by $1/q^2\ge(\frac53)^2$,
+respectively. Since $\frac r3\cdot1.81\ge\frac32$, the Hessian of $G_r$ is at
+most $-\frac32I$ on the disc. A point $p$ of the disc outside $\mathcal Q$ has
+distance $l=|p-p_0|>\frac1{10}$ from $p_0$, and
+\[
+ f(p)\le G_r(p)+4(1-\tfrac r3)\ln2\le f(p_0)+\big(G_r(p_0)-F_r(p_0)\big)
+ +\tfrac l{25}-\tfrac34l^2<\tfrac1{500}+\tfrac l{25}-\tfrac34l^2,
+\]
+using $f(p_0)<0$. The last expression is decreasing for $l\ge\frac1{10}$ and
+negative at $l=\frac1{10}$. Both bounds are uniform, so the supremum is
+negative.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{M-thm:classes}\PB{}(iii)]
+With the weights above, Lemma~\ref{lem:excess}, $\Delta\ge0$, $1-\frac r3>0$
+and the hypothesis $E\le2m$ give $\cL(\pi(R,Q))\le2(1-\frac r3)m$. By
+Lemmas~\ref{lem:gaussred}(i) and~\ref{lem:Eclass},
+\[
+ \cL(\pi)\le2\big(1-\tfrac r3\big)m+\frac m{2\ln2}\sup F_r=\frac m{2\ln2}
+ \sup f<0 .
+\]
+Lemmas~\ref{lem:denominator} and~\ref{lem:functional} give
+$\Phi(\pi)<(1+2r)/(1+r)=1.734435464403$.
+\end{proof}
+
+\section{The lower-bound construction in the classes}\label{sec:e}
+
+We prove the class conditions of \Member~\ref{M-prop:member}\IfCondTwo{,
+and the facts about the parent law used in Remark~\ref{M-rem:coverage}: (A1),
+with $H_e(R)<0.3806\,L$, and (A2)}{}. Let $n$ be admissible and large, and let
+$(R,Q)$, $\cG$, $L=\gamma n$, $q$ and $(S,T)$ be as in
+Sections~\ref{M-sec:residue} and~\ref{M-sec:lift}.
+
+\IfCondTwo{%
+\emph{(A1).} By Lemma~\ref{M-lem:resupper}, $H_e(R)\le(\ln2)n(1+\theta_i)=
+L(1+\theta_i)\ln2/\gamma<0.383L$ (Appendix~\ref{M-app:cert} and
+Section~\ref{sec:numerics}).
+
+\emph{(A2).} Let $F$ be a test. By Lemma~\ref{M-lem:carry}, $F(S,T)\bmod q$ is
+the vector $\rho$ of that lemma, and by Lemmas~\ref{M-lem:lift}
+and~\ref{M-lem:noise}(b),
+\[
+ q_F=H_e(F(S,T))-H_e(\rho)\ge L\,H_e(F(Z_1,Z_2))\ge
+ \tfrac L2\ln\big(2\pi e\,\sigma_FN/4\big)-100\ln2\cdot L/N .
+\]
+Since $S_j/q_j=R_j/q_j+Z_{1,j}$ and $T_j/q_j=Q_j/q_j+Z_{2,j}$ with independent
+summands,
+\[
+ \Cov(S_j/q_j,T_j/q_j)=\Cov(R_j/q_j,Q_j/q_j)+\tfrac N4C_1,
+\]
+where $C_1=\left(\begin{smallmatrix}1+u&-x\\-x&1-u\end{smallmatrix}\right)$.
+Hence
+\[
+ \ell_F\Sigma\ell_F^{\mathsf T}=\frac{\sigma_FN}4+\frac1L\sum_{j=1}^L
+ \Var\big(\ell_F\cdot(R_j,Q_j)/q_j\big)+\frac{\ell_F\ell_F^{\mathsf T}}{12}.
+\]
+The variable $\ell_F\cdot(R_j,Q_j)/q_j$ takes values in an interval of
+length at most $2$, so its variance is at most $1$, and $\ell_F\ell_F^{\mathsf
+T}\le2$. Therefore
+\[
+ Lg_F\le\tfrac L2\ln\big(2\pi e\,\sigma_FN/4\big)+\tfrac L2\cdot
+ \frac{7/6}{\sigma_FN/4}\le\tfrac L2\ln\big(2\pi e\,\sigma_FN/4\big)
+ +\frac{2.4L}N,
+\]
+since $\sigma_F\ge1-|u|>0.99$. So $\Delta_F\le(2.4+100\ln2)L/N<72L/N$, and the
+left side of (A2) is less than $5.84\cdot72L/N<0.0001168L$, because
+$N=2\cdot10^{18}n$.
+
+}{}\emph{Hypotheses of Theorem~\ref{M-thm:classes}\PB{}(i)--(iii).} Here $m=L$. Let $\phi:\cG\to\F_2^n$ be the
+projection to the binary factor $(\Z/2\Z)^n$. Then $\phi(R)=A\bmod2=b$ and
+$\phi(Q)=y$. Since $A$ is a function of $(b,i)$, $H(R\mid\phi(R))\le H(i)\le
+n\theta_i$ (Lemma~\ref{M-lem:typeclass}), and likewise $H(Q\mid\phi(Q))\le
+n\theta_j$. Section~\ref{sec:numerics} gives $\theta_i/\gamma<2\cdot10^{-5}$ and
+$\theta_j<\theta_i$, so $H(R\mid\phi(R)),H(Q\mid\phi(Q))\le L/50000$; this is
+the sufficient condition stated in~\PB{}(i). For~\PB{}(ii) take $p=1$, $k_1=L$ and (B1)
+with $n_1=n\le L$; then $H(R\mid\phi(R))\le n\theta_i\le L/20$. For~\PB{}(iii), $R-2Q$
+is a function of $(b,E)$ by \eqref{M-eq:digitid}, so $H(R-2Q)\le n+n\theta_E$;
+and $H(R)\ge H(b)=n$, $H(Q)\ge H(y)=n$ because $b$ and $y=b\oplus w$ are uniform
+on $\{0,1\}^n$. Hence $H(R-2Q)-\frac12(H(R)+H(Q))\le n\theta_E<2L$. The
+remaining assertions of \Member~\ref{M-prop:member} are \IfMember{proved}{sketched} in
+Section~\ref{M-sec:proof} of the paper. \qed
+
+\section{Numerical certificates}\label{sec:numerics}
+
+The program \texttt{certificates/certify.py} accompanying the paper uses only exact
+rational arithmetic, with logarithms enclosed by the series for
+$\ln z=2\artanh\frac{z-1}{z+1}$ described in Appendix~\ref{M-app:cert} of the
+paper. It checks the inequalities below; the numbers are the decimal constants of the
+statements, which are exact rationals.
+
+\begin{sloppypar}
+\begin{enumerate}
+\IfCondTwo{%
+\item[(C)] \emph{Theorem~\ref{M-thm:classes}(a).} With $r=2.42$,
+$(a,b,c,d)=(1.565,1.71,0.855,1.71)$, $u_0=-0.2371241$ and $v_0=-0.0563451$:
+$a+b+c+d=5.84$; $r-a,r-b,r-c,r-d\ge0$;
+$F(u_0,v_0)=-0.111449247907\ldots$, $|F_u|<7.1\cdot10^{-8}$,
+$|F_v|<5.2\cdot10^{-8}$; $0.145\cdot0.383-0.0557+0.0001168=-0.0000482$;
+$9.26\cdot4\cdot10^{-6}<0.000048$; $(1+2r)/(1+r)=\frac{292}{171}$. For
+Remark~\ref{rem:KTweights}, with $(r,a,b,c,d)=(3,2,2,1,2)$ and
+$(u_0,v_0)=(-0.25836265,-0.08920978)$:
+$F+2|F_u|+2|F_v|=-0.381290128\ldots$.}{}
+\item[(D.1)] \emph{Part \PB{}(i).} $r=2.366761006798$, $V=0.142345877$: $r-1\le a<
+b<r$; $\mathcal B=-2.532956129\ldots\cdot10^{-5}$, while
+$-2\lambda\eta=-2.532955972\ldots\cdot10^{-5}$; and
+$(1+2r)/(1+r)=1.70297862010969\ldots$.
+\item[(D.2)] \emph{Part \PB{}(ii).} $r=2.671168339288$, $V=-0.027364945$: $0<a<b<r$;
+$\alpha>\frac43$; $(66\alpha-63)/20=1.578\ldots<\log3$;
+$\mathcal B=-0.3474572341879\ldots$, while
+$-\frac23\lambda\log3=-0.3474572341855\ldots$; and
+$(1+2r)/(1+r)=1.7276071518436\ldots$.
+\item[(D.3)] \emph{Part \PB{}(iii).} $r=2.7655630400797\ldots$; the three inequalities
+at $p_0$ in the proof of Lemma~\ref{lem:Eclass}, with
+$f(p_0)+5(|f_u|+|f_v|)^2=-7.09\ldots\cdot10^{-12}$; $\frac{13r-29}{25}\ge\frac1{10}$,
+$\frac{19r}{75}\ge\frac1{10}$, $r-1\ge\frac32$, $\frac r3\cdot1.81\ge\frac32$;
+the three-case bound; $\frac1{500}+\frac l{25}-\frac34l^2<0$ and $\frac1{25}-
+\frac32l<0$ at $l=\frac1{10}$.
+\item[(\ref{sec:e})] \IfCondTwo{$(1+\theta_i)\ln2/\gamma<0.3806<0.383$ and
+}{}$\theta_i/\gamma<1.93\cdot10^{-5}$.
+\end{enumerate}
+\end{sloppypar}
+The margin in (D.1) is about $1.6\cdot10^{-12}$ and that in (D.2) about
+$2.3\cdot10^{-12}$, relative to quantities of size $10^{-5}$ and $10^{-1}$;
+both are far larger than the enclosure widths, which are below $10^{-60}$.
+
+\end{document}
