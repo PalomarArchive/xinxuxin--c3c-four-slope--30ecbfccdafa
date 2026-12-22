@@ -1,8 +1,8 @@
 # Lean 4 formalization
 
 A standalone Lake project. The toolchain is pinned in `lean-toolchain`
-(Lean 4.37.0) and Mathlib is pinned in `lakefile.toml`
-(commit `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`).
+(Lean 4.37.1) and Mathlib is pinned to tag `v4.37.1` in `lakefile.toml`
+and `lake-manifest.json`.
 
 ```sh
 cd lean
@@ -16,6 +16,7 @@ Every declaration listed below depends only on the standard axioms
 
 | Paper | Lean |
 |---|---|
+| Theorem 1.1(a), self-contained statement for the Palomar registry | `C3c.lower_bound_sets` (`Challenge.lean`, proved in `Solution.lean`) |
 | Theorem 1.1 (lower bound, set and entropy versions) | `C3c.Lower.theorem_1_1` |
 | Theorem 1.3(a) (292/171 under (A1), (A2)) | `Cond292.theoremA`, `Cond292.theoremB`, `Cond292.coverage` |
 | Theorem 1.3(b) (three profile classes) | `C3c.Classes.binary_bound`, `C3c.Classes.product_bound`, `C3c.Classes.excess_bound` |
@@ -27,6 +28,6 @@ it will be added to this project when complete.
 To print the axioms of a declaration:
 
 ```lean
-import C3c
-#print axioms C3c.Lower.theorem_1_1
+import Solution
+#print axioms C3c.lower_bound_sets
 ```
